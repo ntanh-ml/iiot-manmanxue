@@ -1,0 +1,64 @@
+# i18: ghép toàn tuyến lab + 3 ca hỏng (10/12/2026; mở rộng từ i16: plc có HR1 = số thứ tự, bridge nhận lệnh lệch giờ / tăng tải, consumer gắn cờ chất lượng). Dữ liệu giả, tên giả, chỉ 127.0.0.1.
+# Đường 1: plc (Modbus giả) -> ThingsBoard IoT Gateway 3.8.7 -> ThingsBoard (stack riêng tb/) qua mạng NỘI BỘ iiot_lab_tb
+#   (tạo bằng `docker network create --internal iiot_lab_tb` rồi `docker network connect --alias thingsboard iiot_lab_tb iiot_tb-thingsboard-1`; demo.py tự làm).
+# gw/.firstlaunch PHẢI có: thiếu file này, gateway chép đè cấu hình mặc định (máy chủ thingsboard.cloud) lên gw/ (lần chạy 10/12 02:01).
+# Đường 2: plc -> bridge (đọc Modbus, phát MQTT) -> Mosquitto -> consumer -> InfluxDB 2.9.1.
+# ThingsBoard KHÔNG nằm trong file này: bản 4.4 kích hoạt giấy phép theo từng cài đặt, nên lab giữ 1 cài đặt ở tb/.
+# Mật khẩu / token KHÔNG ghi ở đây: lấy từ file env (mẫu: .env.example; demo.py tự tạo file env tạm .lab.env, không commit).
+# Mỗi dịch vụ chỉ nối mạng nó cần: "lab" và "tb" đều nội bộ, không ra Internet; chỉ InfluxDB mở cổng 127.0.0.1 (mạng "ra").
+services:
+  plc:
+    image: iiot_i18
+    command: python /app.py plc
+    init: true
+    networks: [lab]
+    mem_limit: 128m
+    healthcheck: {test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 5020), 2)"], interval: 2s, timeout: 3s, retries: 30}
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    command: sh -c "printf 'listener 1883\nallow_anonymous true\npersistence true\npersistence_location /mosquitto/data/\nmax_queued_messages 100000\n' > /tmp/m.conf && exec mosquitto -c /tmp/m.conf"
+    volumes: [mqtt-data:/mosquitto/data]
+    networks: [lab]
+    mem_limit: 128m
+    healthcheck: {test: ["CMD", "mosquitto_sub", "-t", "$$SYS/broker/version", "-C", "1", "-W", "3"], interval: 2s, timeout: 5s, retries: 30}
+  influxdb:
+    image: influxdb:2.9.1
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: lab
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:?thiếu INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: lab
+      DOCKER_INFLUXDB_INIT_BUCKET: iiot
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:?thiếu INFLUX_TOKEN}
+    volumes: [influx-data:/var/lib/influxdb2]
+    ports: ["127.0.0.1:${INFLUX_PORT:-8096}:8086"]
+    networks: [lab, ra]
+    mem_limit: 512m
+    healthcheck: {test: ["CMD", "influx", "ping"], interval: 2s, timeout: 3s, retries: 60}
+  gateway:
+    image: iiot_i06_gw         # build ở i06-gateway-bien/ (tb-gateway 3.8.7 + thư viện connector)
+    volumes: ["./gw:/thingsboard_gateway/config"]
+    networks: [lab, tb]
+    depends_on: {plc: {condition: service_healthy}}
+    mem_limit: 512m
+  bridge:
+    build: .
+    image: iiot_i18
+    command: python /app.py bridge
+    init: true
+    networks: [lab]
+    depends_on: {plc: {condition: service_healthy}, mosquitto: {condition: service_healthy}}
+    mem_limit: 128m
+  consumer:
+    image: iiot_i18
+    command: python /app.py consumer
+    init: true
+    environment: {INFLUX_TOKEN: "${INFLUX_TOKEN}"}
+    networks: [lab]
+    depends_on: {mosquitto: {condition: service_healthy}, influxdb: {condition: service_healthy}, bridge: {condition: service_started}}
+    mem_limit: 128m
+volumes: {mqtt-data: {}, influx-data: {}}
+networks:
+  lab: {internal: true}
+  ra: {}
+  tb: {external: true, name: iiot_lab_tb}

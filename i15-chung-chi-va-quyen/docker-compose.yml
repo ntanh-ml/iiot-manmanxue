@@ -1,0 +1,9 @@
+# i15: Mosquitto có TLS + mật khẩu + ACL (cổng 8893) và một cổng KHÔNG mã hóa (1897) chỉ để đối chứng. Chứng chỉ, mật khẩu do demo.py sinh vào i15/lab/ mỗi lần chạy (không đưa lên git).
+name: iiot_i15
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    command: sh -c "cp -r /lab /tmp/lab && chown -R mosquitto /tmp/lab && chmod 700 /tmp/lab && chmod 600 /tmp/lab/* && mosquitto_passwd -U /tmp/lab/mk && chown mosquitto /tmp/lab/mk && exec mosquitto -c /tmp/lab/m.conf"
+    ports: ["127.0.0.1:8893:8883", "127.0.0.1:8894:8884", "127.0.0.1:1897:1883", "127.0.0.1:8895:8885"]
+    volumes: ["./lab:/lab:ro"]
+    mem_limit: 128m

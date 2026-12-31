@@ -1,0 +1,3 @@
+# Đối chứng: KHÔNG chia vùng (bảng nằm chung mạng với PLC). Chỉ khác docker-compose.yml đúng một chỗ: bang có thêm ot_net.
+services:
+  bang: {networks: [it_net, ot_net]}

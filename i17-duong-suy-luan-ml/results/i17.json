@@ -1,0 +1,56 @@
+{
+ "nhan": "模擬資料，非實廠數據",
+ "chay_luc": "2026-12-10 02:22:06",
+ "python": "3.12.14",
+ "mo_hinh": "v29-CQR-2026-11-23: tham số từ v29.json (không huấn luyện lại)",
+ "du_lieu": "bộ giả lập EP03 seed 2951 (đoạn kiểm tra v29); phát lại 240 phút, 1 phút giả = 0.25 s",
+ "thingsboard": "4.4.2, thiết bị Sim_Model_EP28 (dự đoán) tách khỏi Sim_Furnace_EP28 (đo)",
+ "M0_dung_lai_mo_hinh": {
+  "so_phut": 43140,
+  "ti_le_phu_dung_lai": 0.91351,
+  "ti_le_phu_v29": 0.91351,
+  "lech": 0.0
+ },
+ "M1_online_offline": {
+  "phut_du_doan": 234,
+  "lech_lon_nhat": 0.0
+ },
+ "M2_thieu_tre": {
+  "phut_danh_dau_thieu": [
+   60,
+   61,
+   62,
+   63,
+   64,
+   120
+  ],
+  "tin_tre_sau_han_bi_bo": [
+   {
+    "phut": 120,
+    "cam_bien": "furnace_temp_c"
+   }
+  ],
+  "tin_tre_kip_ghep_dung": [
+   {
+    "phut": 180,
+    "cam_bien": "feed_tph"
+   }
+  ],
+  "phut_180_co_du_doan": true,
+  "phut_180_khop_offline": true
+ },
+ "M3_do_tre_ms": {
+  "nguon_toi_chuong_trinh_p50": 3.18,
+  "p95": 9.31,
+  "tinh_toan_p50": 0.05,
+  "tinh_toan_p95": 0.13,
+  "gui_toi_thingsboard_luu_p50": 106.79,
+  "p95_tb": 127.37,
+  "so_mau_tb": 20
+ },
+ "M4_dap_an": {
+  "du_doan": 234,
+  "da_du_60_phut_sau": 174,
+  "con_cho": 60
+ }
+}

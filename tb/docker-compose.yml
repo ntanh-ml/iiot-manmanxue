@@ -1,0 +1,32 @@
+# 自架 ThingsBoard 4.4.2（IIoT 練習用），依官方 Docker 安裝說明：https://www.thingsboard.io/docs/pe/installation/docker/
+# 只開在 127.0.0.1：網頁 8090、MQTT 1884。
+# 授權金鑰放在環境變數 TB_LICENSE_SECRET，不要寫進這個檔案。
+# 第一次安裝：docker compose run --rm -e INSTALL_TB=true thingsboard   然後   docker compose up -d
+# 4.4 版安裝後還沒有帳號，用下面這行建立管理員和示範資料（只限本機練習）：
+#   curl -X POST http://127.0.0.1:8090/api/noauth/setup/complete -H "Content-Type: application/json" -d "{\"email\":\"sysadmin@thingsboard.org\",\"password\":\"sysadmin\",\"loadDemo\":true}"
+# 用完：docker compose stop
+# Self-hosted ThingsBoard for the exercises: localhost only, licence key in TB_LICENSE_SECRET, run the two commands above on first install.
+name: iiot_tb
+services:
+  postgres:
+    image: postgres:18
+    restart: "no"
+    environment: {POSTGRES_DB: thingsboard, POSTGRES_PASSWORD: postgres-lab}
+    volumes: [tb-pg:/var/lib/postgresql]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "postgres", "-d", "thingsboard"], interval: 10s, timeout: 5s, retries: 10}
+    mem_limit: 512m
+  thingsboard:
+    image: thingsboard/tb-node:4.4.2
+    restart: "no"
+    depends_on: {postgres: {condition: service_healthy}}
+    ports: ["127.0.0.1:8090:8080", "127.0.0.1:1884:1883"]
+    environment:
+      TB_SERVICE_ID: tb-iiot-lab
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/thingsboard
+      SPRING_DATASOURCE_PASSWORD: postgres-lab
+      TB_LICENSE_SECRET: ${TB_LICENSE_SECRET:-}
+      TB_LICENSE_INSTANCE_DATA_FILE: /data/license.data
+      JAVA_OPTS: -Xms512m -Xmx1536m
+    volumes: [tb-data:/data, tb-logs:/var/log/thingsboard]
+    mem_limit: 2500m
+volumes: {tb-pg: {}, tb-data: {}, tb-logs: {}}

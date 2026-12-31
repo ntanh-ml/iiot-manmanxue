@@ -1,0 +1,4 @@
+# Cài sẵn đúng bản thư viện connector mà tb-gateway 3.8.7 đòi (modbus_connector.py: pymodbus 3.9.2; opcua_connector.py: asyncua 1.1.5),
+# vì mạng lab không ra Internet nên gateway không tự pip lúc chạy được.
+FROM thingsboard/tb-gateway:3.8.7
+RUN pip install --no-cache-dir pymodbus==3.9.2 pyserial==3.5 pyserial-asyncio==0.6 asyncua==1.1.5

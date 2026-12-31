@@ -1,0 +1,18 @@
+# Kết quả chạy / runtime (không đưa lên repo)
+*/data/
+__pycache__/
+*.pyc
+.venv/
+.lab.env
+*.env
+!.env.example
+# Chứng chỉ / khóa lab tự tạo khi chạy (i15)
+lab/
+*.key
+*.pem
+*.der
+*.crt
+# File trạng thái của ThingsBoard IoT Gateway
+**/gw/.firstlaunch
+**/gw/logs.json
+**/gw/connected_devices.json

@@ -1,0 +1,8 @@
+# InfluxDB OSS 2.x cho i10. Chỉ 127.0.0.1. Mật khẩu / token chỉ dùng trong lab này.
+name: iiot_i10
+services:
+  influxdb:
+    image: influxdb:2.9.1
+    ports: ["127.0.0.1:8096:8086"]
+    mem_limit: 1g
+    environment: {DOCKER_INFLUXDB_INIT_MODE: setup, DOCKER_INFLUXDB_INIT_USERNAME: lab, DOCKER_INFLUXDB_INIT_PASSWORD: lab-chi-dung-tren-may-minh, DOCKER_INFLUXDB_INIT_ORG: demo, DOCKER_INFLUXDB_INIT_BUCKET: raw, DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: lab-token-chi-dung-tren-may-minh, INFLUXD_STORAGE_RETENTION_CHECK_INTERVAL: 30s, INFLUXD_STORAGE_CACHE_SNAPSHOT_WRITE_COLD_DURATION: 10s}

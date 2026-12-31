@@ -1,0 +1,22 @@
+# i06: hai nguồn giả + ThingsBoard IoT Gateway 3.8.7 (Apache 2.0) + Mosquitto làm ĐẦU NHẬN THAY ThingsBoard.
+# Mạng "lab" internal (không ra Internet). Chỉ Mosquitto mở cổng, và chỉ trên 127.0.0.1, để demo.py nghe.
+name: iiot_i06
+services:
+  plc:  {build: ., image: iiot_i06, command: python /app.py plc, networks: [lab], init: true, mem_limit: 128m}
+  lo:   {image: iiot_i06, command: python /app.py lo, networks: [lab], depends_on: [plc], init: true, mem_limit: 160m}
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    command: sh -c "printf 'listener 1883\nallow_anonymous true\npersistence true\npersistence_location /tmp/\nautosave_interval 1\nmax_queued_messages 100000\n' > /tmp/m.conf && exec mosquitto -c /tmp/m.conf"
+    ports: ["127.0.0.1:1897:1883"]
+    networks: [lab, ra]
+    mem_limit: 128m
+  gateway:
+    build: {context: ., dockerfile: Dockerfile.gw}
+    image: iiot_i06_gw
+    volumes: ["./gw:/thingsboard_gateway/config"]
+    networks: [lab]
+    depends_on: [plc, lo, mosquitto]
+    mem_limit: 512m
+networks:
+  lab: {internal: true}
+  ra: {}

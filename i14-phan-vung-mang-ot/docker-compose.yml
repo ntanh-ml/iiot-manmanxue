@@ -1,0 +1,9 @@
+# i14: hai mạng mô phỏng. ot_net (hiện trường) và it_net (văn phòng) đều "internal" = không ra Internet, không mở cổng ra máy chủ. Chỉ relay có chân ở cả hai.
+name: iiot_i14
+services:
+  plc:   {build: ., image: iiot_i14, command: python /app.py plc, networks: [ot_net], init: true, mem_limit: 128m}
+  relay: {image: iiot_i14, command: python /app.py relay, networks: [ot_net, it_net], depends_on: [plc], init: true, mem_limit: 128m}
+  bang:  {image: iiot_i14, command: python /app.py bang, networks: [it_net], depends_on: [relay], init: true, mem_limit: 128m}
+networks:
+  ot_net: {internal: true}
+  it_net: {internal: true}

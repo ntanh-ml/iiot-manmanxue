@@ -1,0 +1,42 @@
+{
+  "server": {
+    "url": "opc.tcp://lo:4840/demo/",
+    "timeoutInMillis": 5000,
+    "scanPeriodInMillis": 3600000,
+    "pollPeriodInMillis": 1000,
+    "enableSubscriptions": true,
+    "subCheckPeriodInMillis": 100,
+    "subDataMaxBatchSize": 1000,
+    "subDataMinBatchCreationTimeMs": 200,
+    "subscriptionProcessBatchSize": 2000,
+    "sessionTimeoutInMillis": 120000,
+    "showMap": false,
+    "security": "None",
+    "identity": {
+      "type": "anonymous"
+    }
+  },
+  "mapping": [
+    {
+      "deviceNodeSource": "path",
+      "deviceNodePattern": "Root\\.Objects\\.Sim_Furnace_01",
+      "deviceInfo": {
+        "deviceNameExpression": "Sim_Furnace_01",
+        "deviceNameExpressionSource": "constant",
+        "deviceProfileExpression": "default",
+        "deviceProfileExpressionSource": "constant"
+      },
+      "attributes": [],
+      "timeseries": [
+        {
+          "key": "temperature_c",
+          "type": "path",
+          "value": "${Temperature}"
+        }
+      ],
+      "rpc_methods": [],
+      "attributes_updates": []
+    }
+  ],
+  "id": "e8a1b386-c7ed-4743-b561-4a4ace0b33ac"
+}

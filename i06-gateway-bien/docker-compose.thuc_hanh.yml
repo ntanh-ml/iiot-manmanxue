@@ -1,0 +1,22 @@
+# 實作 02 (i06t): 兩個模擬來源 (plc Modbus TCP 5020, lo OPC UA 4840) 掛入本機 ThingsBoard 實驗環境的 Docker 網路 (iiot_tb_default)，不對主機開埠。
+# 啟動兩個模擬來源（於本資料夾執行）：
+#   docker compose -f docker-compose.thuc_hanh.yml up -d --build plc lo
+# Gateway 兩種跑法：
+#   1) 使用 ThingsBoard「啟動命令」下載的 docker-compose.yml（TB_GW_HOST 改為 thingsboard，並以 docker-compose.override.yml 加入外部網路 iiot_tb_default）；
+#   2) 或啟動本檔的 profile gw（先在本機 .env 填入 GW_TOKEN=<權杖>，切勿提交 .env）。
+name: iiot_th02
+services:
+  plc: {build: ., image: iiot_i06, command: python /app.py plc, networks: [tb], init: true, mem_limit: 128m}
+  lo:  {image: iiot_i06, command: python /app.py lo, networks: [tb], depends_on: [plc], init: true, mem_limit: 160m}
+  gateway:
+    profiles: [gw]
+    build: {context: ., dockerfile: Dockerfile.gw}
+    image: iiot_i06_gw
+    environment:
+      host: thingsboard
+      port: "1883"
+      accessToken: ${GW_TOKEN:-}
+    networks: [tb]
+    mem_limit: 512m
+networks:
+  tb: {external: true, name: iiot_tb_default}

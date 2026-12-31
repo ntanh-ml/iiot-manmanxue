@@ -1,0 +1,8 @@
+# Broker cho i04 / i05, chỉ mở trên máy mình (127.0.0.1). Không mật khẩu vì chỉ là lab cô lập; phân quyền + TLS xem i15.
+name: iiot_i04
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    command: sh -c "printf 'listener 1883\nallow_anonymous true\nmax_queued_messages 100000\nset_tcp_nodelay true\n' > /tmp/m.conf && exec mosquitto -c /tmp/m.conf"
+    ports: ["127.0.0.1:1893:1883"]
+    mem_limit: 128m

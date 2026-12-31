@@ -1,0 +1,46 @@
+{
+  "master": {
+    "slaves": [
+      {
+        "host": "plc",
+        "port": 5020,
+        "type": "tcp",
+        "method": "socket",
+        "unitId": 1,
+        "deviceName": "Sim_PLC_01",
+        "deviceType": "default",
+        "timeout": 3,
+        "byteOrder": "BIG",
+        "wordOrder": "BIG",
+        "retries": 1,
+        "retryOnEmpty": true,
+        "retryOnInvalid": true,
+        "pollPeriod": 1000,
+        "connectAttemptTimeMs": 1000,
+        "connectAttemptCount": 3,
+        "waitAfterFailedAttemptsMs": 5000,
+        "attributes": [],
+        "timeseries": [
+          {
+            "tag": "temperature_c",
+            "type": "16int",
+            "functionCode": 3,
+            "objectsCount": 1,
+            "address": 0,
+            "divider": 10
+          },
+          {
+            "tag": "temperature_raw",
+            "type": "16int",
+            "functionCode": 3,
+            "objectsCount": 1,
+            "address": 0
+          }
+        ],
+        "attributeUpdates": [],
+        "rpc": []
+      }
+    ]
+  },
+  "id": "71dc5a8c-0c37-4cfd-808e-b1a4784fe71f"
+}
